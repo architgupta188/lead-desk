@@ -1,11 +1,16 @@
 import { DatabaseSync } from 'node:sqlite';
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'migrations');
+const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
+const MIGRATIONS_DIR = join(SERVER_DIR, 'migrations');
+export const DEFAULT_DB_PATH = join(SERVER_DIR, '..', 'data', 'lead-desk.db');
 
 export function openDb(path = ':memory:') {
+  if (path !== ':memory:') {
+    mkdirSync(dirname(path), { recursive: true });
+  }
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys = ON');
   if (path !== ':memory:') db.exec('PRAGMA journal_mode = WAL');
