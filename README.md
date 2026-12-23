@@ -29,6 +29,26 @@ Run the tests:
 npm test
 ```
 
+Build the frontend for production:
+
+```bash
+npm run build
+```
+
+## Environment configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `4000` | HTTP port for the Express API server |
+| `DB_PATH` | `<repo>/data/lead-desk.db` | Path to the SQLite database file (parent directories are created automatically) |
+
+## Deployment and persistent storage
+
+- The API computes `leadsToday` directly from SQLite in IST (`UTC+05:30`), so it stays consistent across multiple instances and cold starts (e.g. AWS Lambda).
+- When running against a hosted SQLite service, no extra local disk configuration is required.
+- When self-hosting with a file-based SQLite database, set `DB_PATH` to a path on **persistent storage** (for example, a mounted volume), not an ephemeral directory such as `/tmp` or container-local filesystem storage.
+- Migrations `001`–`006` are applied automatically on server startup and can also be run manually with `npm run migrate`.
+
 ## Using the app
 
 There is no login screen. Pick a user from the "Signed in as" menu at the top; the web app sends that user's id in the `x-user-id` header.
@@ -76,4 +96,4 @@ Add a new numbered file to `server/migrations/`. The runner records each applied
 - The database is a hosted SQLite service. Every query is a network round trip of about 10 ms.
 - A scheduler calls `POST /api/internal/digest` every day at 9:00 AM IST.
 - The enquiry form is embedded on several client websites. Mobile users on slow connections often tap Send more than once.
-- Migrations `001` to `003` have all been applied in production.
+- Migrations `001` to `003` have all been applied in production; `004` to `006` are pending additive migrations (notes backfill, query indexes, and partial unique index on `submission_id`).
